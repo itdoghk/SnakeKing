@@ -2,5 +2,7 @@ name = "snakeking"
 compatibility_date = "2026-12-17"
 preview_urls = true
 
+[previews]
+
 [assets]
 directory = "."
