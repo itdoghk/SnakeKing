@@ -286,6 +286,36 @@
       box-shadow: 0 2px 0 var(--ink);
     }
 
+    .kofi-link {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin: 12px auto 10px;
+      padding: 7px 12px;
+      border: 2px solid #1f1f1f;
+      border-radius: 999px;
+      background: #fff6e0;
+      box-shadow: 0 2px 0 #1f1f1f;
+      color: #4a3728;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .kofi-link:hover {
+      background: #ffedc2;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 #1f1f1f;
+    }
+
+    .kofi-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #1f1f1f;
+    }
+
     .disclaimer {
       margin: 8px 0 0;
       font-size: 11px;
@@ -514,6 +544,12 @@
 
       <div style="width: 100%;">
         <button class="cta-btn" id="startBtn" type="button">☕ 開始蛇王</button>
+        <a
+          class="kofi-link"
+          href="https://ko-fi.com/otguy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >☕ 覺得好笑？請作者飲杯凍檸茶</a>
         <p class="disclaimer">本遊戲純屬虛構職場幽默創作，如有雷同實屬巧合</p>
       </div>
     </div>
