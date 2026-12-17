@@ -1057,8 +1057,8 @@
               sound.playFakeOutHint();
             } else {
               game.threat = THREAT.WARNING;
-              // Warning 0.8 - 1.5 seconds, shorter as score increases
-              const warnDur = lerp(1.45, 0.82, difficulty);
+              // Warning 0.41 - 0.725 seconds (halved), shorter as score increases
+              const warnDur = lerp(0.725, 0.41, difficulty);
               game.threatTotal = warnDur;
               game.threatTimer = warnDur;
               sound.playWarning();
