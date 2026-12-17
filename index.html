@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>外勤蛇王大作戰</title>
+  <style>
+    :root {
+      --bg-dark: #1f1a17;
+      --paper: #fffaf0;
+      --ink: #221d1a;
+      --accent: #e65100;
+      --gold: #f59e0b;
+      --teal: #0f766e;
+      --danger: #dc2626;
+      --safe: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: radial-gradient(circle at top, #372d26 0%, #1a1512 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC",
+        "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #f5ecd8;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(env(safe-area-inset-top, 10px) + 10px) 14px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud.hidden {
+      display: none;
+    }
+
+    .stat-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 250, 240, 0.92);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 6px 11px;
+      box-shadow: 0 3px 0 var(--ink);
+      min-width: 108px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #6b5e54;
+      display: block;
+      line-height: 1.1;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .stat-value.money {
+      color: #b45309;
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      background: rgba(255, 250, 240, 0.94);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      width: 42px;
+      height: 42px;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sound-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Overlay screens */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: calc(env(safe-area-inset-top, 12px) + 14px) 18px
+        calc(env(safe-area-inset-bottom, 12px) + 14px);
+      z-index: 20;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .start-overlay {
+      background: linear-gradient(180deg, rgba(255, 248, 231, 0.88) 0%, rgba(246, 231, 198, 0.95) 100%);
+      backdrop-filter: blur(3px);
+      justify-content: space-between;
+    }
+
+    .title-wrap {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: clamp(30px, 8.5vw, 40px);
+      line-height: 1.12;
+      font-weight: 900;
+      color: var(--ink);
+      text-shadow: 2px 2px 0 #ffd580;
+    }
+
+    .game-subtitle {
+      margin: 8px 0 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #5c4e43;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 6px 0 var(--ink);
+    }
+
+    .rules-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .rule-icon {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #fef3c7;
+      border: 2px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .best-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px dashed #d6c8b4;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .best-item {
+      background: #fff3d6;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .best-item small {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #6b5e54;
+    }
+
+    .best-item strong {
+      font-size: 16px;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    .cta-btn {
+      width: 100%;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(180deg, #ff7a18 0%, #e65100 100%);
+      box-shadow: 0 5px 0 var(--ink);
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .cta-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .disclaimer {
+      margin: 8px 0 0;
+      font-size: 11px;
+      color: #6b5e54;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Game Over News Card */
+    .gameover-overlay {
+      background: rgba(15, 12, 10, 0.56);
+      backdrop-filter: blur(2px);
+      justify-content: flex-end;
+      padding-bottom: calc(env(safe-area-inset-bottom, 14px) + 18px);
+    }
+
+    .news-card {
+      width: 100%;
+      background: #fffdf7;
+      border: 3.5px solid var(--ink);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 0 var(--ink);
+      animation: popUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popUp {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .news-banner {
+      background: linear-gradient(90deg, #b91c1c 0%, #dc2626 60%, #991b1b 100%);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .news-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 8px #fde047;
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .news-tag {
+      background: #fde047;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 2px solid var(--ink);
+    }
+
+    .news-body {
+      padding: 14px 16px 16px;
+    }
+
+    .news-headline {
+      margin: 0 0 12px;
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .record-badge {
+      display: inline-block;
+      background: #fef08a;
+      color: #92400e;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 9px;
+      margin-bottom: 10px;
+    }
+
+    .record-badge.hidden {
+      display: none;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .result-cell {
+      background: #fef7e6;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .result-cell small {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #6b5e54;
+      margin-bottom: 2px;
+    }
+
+    .result-cell strong {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-cell.highlight strong {
+      color: #b45309;
+    }
+
+    .news-best-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: #5c4e43;
+      background: #f5efe2;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .news-ticker {
+      background: #1f1a17;
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-top: 2.5px solid var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- In-game HUD -->
+    <div class="hud hidden" id="hud">
+      <div class="stat-group">
+        <div class="stat-pill">
+          <span class="stat-label">蛇王時數</span>
+          <span class="stat-value" id="hudTime">0.0 秒</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">賺取人工</span>
+          <span class="stat-value money" id="hudMoney">HK$ 0</span>
+        </div>
+      </div>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="開關音效">🔊</button>
+    </div>
+
+    <!-- START Screen -->
+    <div class="overlay start-overlay" id="startOverlay">
+      <div class="title-wrap">
+        <span class="badge-tag">外勤打工仔求生指南</span>
+        <h1 class="game-title">外勤蛇王大作戰</h1>
+        <p class="game-subtitle">一邊歎凍檸茶西多士，一邊閃避《西張東望》突擊！</p>
+      </div>
+
+      <div class="card">
+        <ul class="rules-list">
+          <li>
+            <span class="rule-icon">👇</span>
+            <span><strong>長按螢幕</strong>：坐入茶餐廳歎凍檸茶、西多士，狂袋人工！</span>
+          </li>
+          <li>
+            <span class="rule-icon">✋</span>
+            <span><strong>即刻放手</strong>：一秒轉身拎平板扮工，人工暫停但保住份工！</span>
+          </li>
+          <li>
+            <span class="rule-icon">🎥</span>
+            <span><strong>小心《西張東望》</strong>：見到「！」閃燈要收手；記住提防阿婆假動作同記者回馬槍！</span>
+          </li>
+          <li>
+            <span class="rule-icon">🏆</span>
+            <span><strong>影帝級演技</strong>：最後 0.25 秒極限收手，額外獎金 +HK$500！</span>
+          </li>
+        </ul>
+
+        <div class="best-box">
+          <div class="best-item">
+            <small>最高累積人工</small>
+            <strong id="startBestMoney">HK$ 0</strong>
+          </div>
+          <div class="best-item">
+            <small>最長蛇王時間</small>
+            <strong id="startBestTime">0.0 秒</strong>
+          </div>
+        </div>
+      </div>
+
+      <div style="width: 100%;">
+        <button class="cta-btn" id="startBtn" type="button">☕ 開始蛇王</button>
+        <p class="disclaimer">本遊戲純屬虛構職場幽默創作，如有雷同實屬巧合</p>
+      </div>
+    </div>
+
+    <!-- GAME OVER News Card -->
+    <div class="overlay gameover-overlay hidden" id="gameoverOverlay">
+      <div class="news-card">
+        <div class="news-banner">
+          <div class="news-logo">
+            <span class="live-dot"></span>
+            <span>西張東望・獨家斷正</span>
+          </div>
+          <span class="news-tag">BREAKING</span>
+        </div>
+
+        <div class="news-body">
+          <span class="record-badge hidden" id="newRecordBadge">🎉 刷新個人最高紀錄！</span>
+          <h2 class="news-headline" id="newsHeadline">
+            直擊外勤職員歎足西多士，斷正一刻眼神驚慌！
+          </h2>
+
+          <div class="result-grid">
+            <div class="result-cell">
+              <small>蛇王時間</small>
+              <strong id="resTime">0.0 秒</strong>
+            </div>
+            <div class="result-cell highlight">
+              <small>賺取人工</small>
+              <strong id="resMoney">HK$ 0</strong>
+            </div>
+            <div class="result-cell">
+              <small>影帝演技</small>
+              <strong id="resPerfect">0 次</strong>
+            </div>
+          </div>
+
+          <div class="news-best-line">
+            <span>最高紀錄：<strong id="goBestMoney">HK$ 0</strong></span>
+            <span>最長：<strong id="goBestTime">0.0 秒</strong></span>
+          </div>
+
+          <button class="cta-btn" id="restartBtn" type="button">🔄 再蛇過</button>
+        </div>
+
+        <div class="news-ticker">
+          即時新聞：涉事員工表示「只係入嚟借個廁所兼睇公司電郵」・網民熱議茶餐廳凍檸茶好飲
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ========================
+       * DOM & Prevent Mobile Default Behaviors
+       * ======================== */
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudEl = document.getElementById("hud");
+      const hudTimeEl = document.getElementById("hudTime");
+      const hudMoneyEl = document.getElementById("hudMoney");
+      const soundBtn = document.getElementById("soundBtn");
+      const startOverlay = document.getElementById("startOverlay");
+      const gameoverOverlay = document.getElementById("gameoverOverlay");
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const startBestMoneyEl = document.getElementById("startBestMoney");
+      const startBestTimeEl = document.getElementById("startBestTime");
+      const goBestMoneyEl = document.getElementById("goBestMoney");
+      const goBestTimeEl = document.getElementById("goBestTime");
+      const resTimeEl = document.getElementById("resTime");
+      const resMoneyEl = document.getElementById("resMoney");
+      const resPerfectEl = document.getElementById("resPerfect");
+      const newsHeadlineEl = document.getElementById("newsHeadline");
+      const newRecordBadgeEl = document.getElementById("newRecordBadge");
+
+      // Block context menu, text selection, pinch/scroll on mobile
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
+      document.addEventListener("selectstart", (e) => e.preventDefault());
+      document.addEventListener("dragstart", (e) => e.preventDefault());
+      document.addEventListener("gesturestart", (e) => e.preventDefault());
+      document.addEventListener(
+        "touchmove",
+        (e) => {
+          e.preventDefault();
+        },
+        { passive: false }
+      );
+      canvas.addEventListener(
+        "touchstart",
+        (e) => {
+          e.preventDefault();
+        },
+        { passive: false }
+      );
+
+      /* ========================
+       * LocalStorage High Scores
+       * ======================== */
+      const STORAGE_KEY = "landrop_snake_king_best_v1";
+      let bestRecord = { money: 0, time: 0 };
+
+      function loadBest() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.money === "number" && typeof parsed.time === "number") {
+              bestRecord = parsed;
+            }
+          }
+        } catch (_) {}
+        syncBestUI();
+      }
+
+      function saveBest(money, time) {
+        let isNew = false;
+        if (money > bestRecord.money) {
+          bestRecord.money = Math.floor(money);
+          isNew = true;
+        }
+        if (time > bestRecord.time) {
+          bestRecord.time = Number(time.toFixed(1));
+          isNew = true;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(bestRecord));
+        } catch (_) {}
+        syncBestUI();
+        return isNew;
+      }
+
+      function syncBestUI() {
+        const moneyTxt = `HK$ ${Math.floor(bestRecord.money).toLocaleString("en-US")}`;
+        const timeTxt = `${bestRecord.time.toFixed(1)} 秒`;
+        startBestMoneyEl.textContent = moneyTxt;
+        startBestTimeEl.textContent = timeTxt;
+        goBestMoneyEl.textContent = moneyTxt;
+        goBestTimeEl.textContent = timeTxt;
+      }
+
+      /* ========================
+       * Web Audio API Synthesizer (No External MP3)
+       * ======================== */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.slackBeatTimer = 0;
+          this.slackBeatStep = 0;
+        }
+
+        unlock() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!this.ctx) {
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          soundBtn.textContent = this.muted ? "🔇" : "🔊";
+        }
+
+        tone(freq, dur, type = "sine", vol = 0.14, delay = 0, slideTo = null) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        playSlurpStart() {
+          this.tone(420, 0.09, "triangle", 0.11, 0, 620);
+        }
+
+        playWorkSwitch() {
+          this.tone(310, 0.07, "square", 0.06, 0, 190);
+        }
+
+        playSlackTick() {
+          const scale = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 880.0, 783.99];
+          const f = scale[this.slackBeatStep % scale.length];
+          this.slackBeatStep++;
+          this.tone(f, 0.11, "triangle", 0.075);
+        }
+
+        playWarning() {
+          // Crisp "叮!" warning alert
+          this.tone(1174.66, 0.14, "sine", 0.18, 0);
+          this.tone(1567.98, 0.24, "sine", 0.18, 0.09);
+        }
+
+        playFakeOutHint() {
+          // Milder squeaky trolley hint to trick hasty players
+          this.tone(740, 0.1, "triangle", 0.09, 0, 660);
+          this.tone(620, 0.12, "triangle", 0.07, 0.11, 560);
+        }
+
+        playDoubleBack() {
+          // Dramatic "回馬槍" sting
+          this.tone(220, 0.14, "sawtooth", 0.12, 0, 185);
+          this.tone(440, 0.22, "sawtooth", 0.13, 0.1, 520);
+        }
+
+        playPerfectDodge() {
+          // Bright triumphant chime
+          this.tone(659.25, 0.1, "triangle", 0.15, 0);
+          this.tone(783.99, 0.1, "triangle", 0.15, 0.07);
+          this.tone(1046.5, 0.22, "triangle", 0.18, 0.14);
+          this.tone(1318.5, 0.28, "sine", 0.16, 0.21);
+        }
+
+        playCaughtNews() {
+          // Dramatic TV breaking news jingle + shutter click
+          this.tone(1800, 0.04, "square", 0.14, 0, 300); // shutter
+          this.tone(220, 0.25, "sawtooth", 0.14, 0.06);
+          this.tone(277.18, 0.25, "sawtooth", 0.13, 0.06);
+          this.tone(329.63, 0.3, "sawtooth", 0.13, 0.18);
+          this.tone(440, 0.45, "sawtooth", 0.15, 0.3);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      soundBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      soundBtn.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+      soundBtn.addEventListener("click", () => {
+        sound.unlock();
+        sound.toggleMute();
+      });
+
+      /* ========================
+       * Game State Machine
+       * ======================== */
+      const STATE = {
+        START: "START",
+        PLAYING: "PLAYING",
+        GAMEOVER: "GAMEOVER",
+      };
+
+      const THREAT = {
+        CALM: "CALM",
+        WARNING: "WARNING",
+        SCANNING: "SCANNING",
+        FAKEOUT: "FAKEOUT",
+      };
+
+      const WAGE_PER_SEC = 120; // HK$120 / 秒（職場幽默加速時薪）
+      const PERFECT_WINDOW = 0.25; // 最後 0.25 秒極限收手
+      const PERFECT_BONUS = 500;
+
+      let width = 390;
+      let height = 844;
+      let dpr = 1;
+
+      const game = {
+        state: STATE.START,
+        isHolding: false,
+        activePointerId: null,
+        slackingTime: 0,
+        money: 0,
+        perfectCount: 0,
+        holdStreak: 0,
+
+        // Threat cycle
+        threat: THREAT.CALM,
+        threatTimer: 2.8,
+        threatTotal: 2.8,
+        scanSide: 1, // 1 = from right, -1 = from left
+        dodgedThisCycle: false,
+        doubleBackPlanned: false,
+        doubleBackTriggered: false,
+        doubleBackTimer: 0,
+
+        // Visual FX
+        flashAlpha: 0,
+        shakeTime: 0,
+        caughtFreezeFlash: 0,
+        animTime: 0,
+        particles: [],
+        floatingTexts: [],
+        coinSpawnTimer: 0,
+      };
+
+      function lerp(a, b, t) {
+        return a + (b - a) * Math.max(0, Math.min(1, t));
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = Math.max(300, rect.width);
+        height = Math.max(480, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function resetGame() {
+        game.state = STATE.PLAYING;
+        game.isHolding = false;
+        game.activePointerId = null;
+        game.slackingTime = 0;
+        game.money = 0;
+        game.perfectCount = 0;
+        game.holdStreak = 0;
+
+        game.threat = THREAT.CALM;
+        game.threatTimer = 2.4 + Math.random() * 1.4;
+        game.threatTotal = game.threatTimer;
+        game.scanSide = Math.random() < 0.5 ? 1 : -1;
+        game.dodgedThisCycle = false;
+        game.doubleBackPlanned = false;
+        game.doubleBackTriggered = false;
+        game.doubleBackTimer = 0;
+
+        game.flashAlpha = 0;
+        game.shakeTime = 0;
+        game.caughtFreezeFlash = 0;
+        game.particles = [];
+        game.floatingTexts = [];
+        game.coinSpawnTimer = 0;
+        sound.slackBeatTimer = 0;
+
+        startOverlay.classList.add("hidden");
+        gameoverOverlay.classList.add("hidden");
+        hudEl.classList.remove("hidden");
+        updateHud();
+      }
+
+      function updateHud() {
+        hudTimeEl.textContent = `${game.slackingTime.toFixed(1)} 秒`;
+        hudMoneyEl.textContent = `HK$ ${Math.floor(game.money).toLocaleString("en-US")}`;
+      }
+
+      function spawnFloatingText(text, x, y, color = "#f59e0b", size = 22) {
+        game.floatingTexts.push({
+          text,
+          x,
+          y,
+          vy: -55,
+          life: 1.25,
+          maxLife: 1.25,
+          color,
+          size,
+        });
+      }
+
+      function spawnParticles(x, y, color, count = 12, symbol = null) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+          const speed = 45 + Math.random() * 110;
+          game.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 35,
+            size: symbol ? 14 : 4 + Math.random() * 5,
+            color,
+            symbol,
+            life: 0.75 + Math.random() * 0.4,
+            maxLife: 1.15,
+          });
+        }
+      }
+
+      /* ========================
+       * Input Handling (Single Key: Hold vs Release)
+       * ======================== */
+      function beginHold() {
+        if (game.state !== STATE.PLAYING) return;
+        if (game.isHolding) return;
+        game.isHolding = true;
+        game.holdStreak = 0;
+        sound.playSlurpStart();
+
+        // Immediate catch if player holds down while reporter is scanning!
+        if (game.threat === THREAT.SCANNING) {
+          triggerGameOver();
+        }
+      }
+
+      function endHold() {
+        if (!game.isHolding) return;
+        const heldDuration = game.holdStreak;
+        game.isHolding = false;
+        game.holdStreak = 0;
+
+        if (game.state !== STATE.PLAYING) return;
+
+        // Check Perfect Dodge: released in final 0.25s of WARNING after genuinely slacking
+        if (
+          game.threat === THREAT.WARNING &&
+          !game.dodgedThisCycle &&
+          game.threatTimer > 0 &&
+          game.threatTimer <= PERFECT_WINDOW &&
+          heldDuration >= 0.2
+        ) {
+          game.dodgedThisCycle = true;
+          game.perfectCount++;
+          game.money += PERFECT_BONUS;
+          sound.playPerfectDodge();
+          spawnFloatingText(
+            `影帝級演技！ +HK$${PERFECT_BONUS}`,
+            width * 0.5,
+            height * 0.42,
+            "#d97706",
+            23
+          );
+          spawnParticles(width * 0.5, height * 0.46, "#fbbf24", 16, "★");
+          updateHud();
+        } else {
+          sound.playWorkSwitch();
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (game.state !== STATE.PLAYING) return;
+        sound.unlock();
+        if (game.activePointerId === null) {
+          game.activePointerId = e.pointerId;
+          try {
+            canvas.setPointerCapture(e.pointerId);
+          } catch (_) {}
+          beginHold();
+        }
+      });
+
+      function handlePointerEnd(e) {
+        if (game.activePointerId === e.pointerId || game.activePointerId === null) {
+          game.activePointerId = null;
+          endHold();
+        }
+      }
+
+      canvas.addEventListener("pointerup", handlePointerEnd);
+      canvas.addEventListener("pointercancel", handlePointerEnd);
+      window.addEventListener("blur", () => {
+        game.activePointerId = null;
+        endHold();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          game.activePointerId = null;
+          endHold();
+        }
+      });
+
+      startBtn.addEventListener("click", () => {
+        sound.unlock();
+        resetGame();
+      });
+
+      restartBtn.addEventListener("click", () => {
+        sound.unlock();
+        resetGame();
+      });
+
+      /* ========================
+       * Game Loop & Threat Logic
+       * ======================== */
+      function triggerGameOver() {
+        if (game.state !== STATE.PLAYING) return;
+        game.state = STATE.GAMEOVER;
+        game.caughtFreezeFlash = 1.0;
+        game.shakeTime = 0.35;
+        sound.playCaughtNews();
+
+        const finalMoney = Math.floor(game.money);
+        const finalTime = Number(game.slackingTime.toFixed(1));
+        const isNewBest = saveBest(finalMoney, finalTime);
+
+        resTimeEl.textContent = `${finalTime.toFixed(1)} 秒`;
+        resMoneyEl.textContent = `HK$ ${finalMoney.toLocaleString("en-US")}`;
+        resPerfectEl.textContent = `${game.perfectCount} 次`;
+        newRecordBadgeEl.classList.toggle("hidden", !isNewBest);
+
+        newsHeadlineEl.textContent = buildFunnyHeadline(finalTime, finalMoney, game.perfectCount);
+
+        // Brief dramatic freeze-frame pause before showing news card
+        setTimeout(() => {
+          if (game.state === STATE.GAMEOVER) {
+            hudEl.classList.add("hidden");
+            gameoverOverlay.classList.remove("hidden");
+          }
+        }, 550);
+      }
+
+      function buildFunnyHeadline(sec, money, perfect) {
+        const moneyStr = `HK$${money.toLocaleString("en-US")}`;
+        if (sec < 3) {
+          return `《西張東望》極速直擊：外勤職員剛坐低嗌凍檸茶即斷正，西多士都未上檯！`;
+        }
+        const pool = [
+          `直擊外勤職員歎足 ${sec.toFixed(1)} 秒西多士狂袋 ${moneyStr}，斷正一刻眼神驚慌！`,
+          `震驚職場！職員借外勤之名歎茶蛇王 ${sec.toFixed(1)} 秒，見到大咪當場呆若木雞！`,
+          `《西張東望》捕獲「外勤影帝」！狂賺 ${moneyStr} 人工後最終失手斷正！`,
+          `街坊報料見外勤員連飲幾啖凍檸茶，累積蛇王 ${sec.toFixed(1)} 秒遭鏡頭拍下全過程！`,
+        ];
+        if (perfect >= 2) {
+          return `曾上演 ${perfect} 次影帝級極限扮工！外勤蛇王狂掃 ${moneyStr} 惜最終「回馬槍」失守！`;
+        }
+        return pool[Math.floor((sec * 7 + money) % pool.length)];
+      }
+
+      function updateThreat(dt) {
+        const difficulty = Math.min(1, game.slackingTime / 55);
+        game.threatTimer -= dt;
+
+        if (game.threat === THREAT.CALM) {
+          if (game.threatTimer <= 0) {
+            game.scanSide = Math.random() < 0.5 ? 1 : -1;
+            game.dodgedThisCycle = false;
+
+            // Decide if this is a Fake-Out (grandma) or real 《西張東望》 crew
+            const fakeChance = game.slackingTime < 5 ? 0 : lerp(0.16, 0.3, difficulty);
+            if (Math.random() < fakeChance) {
+              game.threat = THREAT.FAKEOUT;
+              game.threatTotal = 2.5;
+              game.threatTimer = 2.5;
+              sound.playFakeOutHint();
+            } else {
+              game.threat = THREAT.WARNING;
+              // Warning 0.8 - 1.5 seconds, shorter as score increases
+              const warnDur = lerp(1.45, 0.82, difficulty);
+              game.threatTotal = warnDur;
+              game.threatTimer = warnDur;
+              sound.playWarning();
+            }
+          }
+        } else if (game.threat === THREAT.WARNING) {
+          if (game.threatTimer <= 0) {
+            game.threat = THREAT.SCANNING;
+            // Scanning 1.2 - 2.5 seconds
+            const scanDur = lerp(1.3, 2.25, difficulty);
+            game.threatTotal = scanDur;
+            game.threatTimer = scanDur;
+
+            // Unlock 回馬槍 after 12s slacking
+            const dbChance = game.slackingTime < 12 ? 0 : lerp(0.18, 0.42, difficulty);
+            game.doubleBackPlanned = Math.random() < dbChance;
+            game.doubleBackTriggered = false;
+            game.doubleBackTimer = 0;
+
+            if (game.isHolding) {
+              triggerGameOver();
+            }
+          }
+        } else if (game.threat === THREAT.SCANNING) {
+          // Catch immediately if holding during scan
+          if (game.isHolding) {
+            triggerGameOver();
+            return;
+          }
+
+          // 回馬槍: halfway through leaving, reporter suddenly turns back for 0.8s
+          const progress = 1 - game.threatTimer / game.threatTotal;
+          if (
+            game.doubleBackPlanned &&
+            !game.doubleBackTriggered &&
+            progress >= 0.72
+          ) {
+            game.doubleBackTriggered = true;
+            game.doubleBackTimer = 0.8;
+            game.threatTimer += 0.8;
+            game.threatTotal += 0.8;
+            sound.playDoubleBack();
+            spawnFloatingText("回馬槍！！", width * 0.5, height * 0.34, "#dc2626", 24);
+          }
+
+          if (game.doubleBackTimer > 0) {
+            game.doubleBackTimer -= dt;
+          }
+
+          if (game.threatTimer <= 0) {
+            game.threat = THREAT.CALM;
+            const calmDur = lerp(3.4, 1.4, difficulty) + Math.random() * lerp(2.0, 1.1, difficulty);
+            game.threatTotal = calmDur;
+            game.threatTimer = calmDur;
+          }
+        } else if (game.threat === THREAT.FAKEOUT) {
+          if (game.threatTimer <= 0) {
+            game.threat = THREAT.CALM;
+            const calmDur = lerp(2.4, 1.1, difficulty) + Math.random() * 1.4;
+            game.threatTotal = calmDur;
+            game.threatTimer = calmDur;
+          }
+        }
+      }
+
+      function update(dt) {
+        game.animTime += dt;
+        if (game.caughtFreezeFlash > 0) {
+          game.caughtFreezeFlash = Math.max(0, game.caughtFreezeFlash - dt * 2.2);
+        }
+        if (game.shakeTime > 0) {
+          game.shakeTime = Math.max(0, game.shakeTime - dt);
+        }
+
+        // Update particles & floating texts even during brief gameover freeze
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const p = game.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 180 * dt;
+          p.life -= dt;
+          if (p.life <= 0) game.particles.splice(i, 1);
+        }
+        for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+          const f = game.floatingTexts[i];
+          f.y += f.vy * dt;
+          f.life -= dt;
+          if (f.life <= 0) game.floatingTexts.splice(i, 1);
+        }
+
+        if (game.state !== STATE.PLAYING) return;
+
+        if (game.isHolding) {
+          game.slackingTime += dt;
+          game.holdStreak += dt;
+          game.money += WAGE_PER_SEC * dt;
+          updateHud();
+
+          sound.slackBeatTimer += dt;
+          if (sound.slackBeatTimer >= 0.34) {
+            sound.slackBeatTimer = 0;
+            sound.playSlackTick();
+          }
+
+          game.coinSpawnTimer += dt;
+          if (game.coinSpawnTimer >= 0.45) {
+            game.coinSpawnTimer = 0;
+            spawnFloatingText(
+              `+$${Math.round(WAGE_PER_SEC * 0.45)}`,
+              width * (0.35 + Math.random() * 0.3),
+              height * 0.49,
+              "#d97706",
+              16
+            );
+          }
+        }
+
+        updateThreat(dt);
+      }
+
+      /* ========================
+       * Canvas 2D Cartoon Drawing
+       * ======================== */
+      function drawRoundRect(x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function drawBackground() {
+        // Upper cream wall
+        ctx.fillStyle = "#fdf4dc";
+        ctx.fillRect(0, 0, width, height);
+
+        // Lower HK cha chaan teng green-white mosaic wall
+        const tileTop = height * 0.56;
+        const tileSize = 26;
+        for (let y = tileTop; y < height; y += tileSize) {
+          for (let x = 0; x < width; x += tileSize) {
+            const alt = ((Math.floor(x / tileSize) + Math.floor((y - tileTop) / tileSize)) % 2) === 0;
+            ctx.fillStyle = alt ? "#d8efe5" : "#eef8f3";
+            ctx.fillRect(x, y, tileSize, tileSize);
+          }
+        }
+        ctx.fillStyle = "#0f766e";
+        ctx.fillRect(0, tileTop - 6, width, 8);
+
+        // Street-facing big window
+        const winX = width * 0.08;
+        const winY = height * 0.16;
+        const winW = width * 0.84;
+        const winH = height * 0.34;
+
+        // Outside street sky & buildings
+        const skyGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
+        skyGrad.addColorStop(0, "#bde4f4");
+        skyGrad.addColorStop(1, "#e5f6fd");
+        ctx.fillStyle = skyGrad;
+        drawRoundRect(winX, winY, winW, winH, 14);
+        ctx.fill();
+
+        // Distant HK building silhouettes inside window clip
+        ctx.save();
+        drawRoundRect(winX, winY, winW, winH, 14);
+        ctx.clip();
+
+        ctx.fillStyle = "#9dc4d8";
+        ctx.fillRect(winX + 12, winY + winH * 0.35, 44, winH * 0.65);
+        ctx.fillRect(winX + 66, winY + winH * 0.2, 56, winH * 0.8);
+        ctx.fillRect(winX + winW - 110, winY + winH * 0.28, 48, winH * 0.72);
+        ctx.fillRect(winX + winW - 52, winY + winH * 0.42, 42, winH * 0.58);
+
+        // Street sidewalk strip
+        ctx.fillStyle = "#9ca3af";
+        ctx.fillRect(winX, winY + winH - 26, winW, 26);
+
+        // Draw outside passersby (Fakeout grandma or Reporter crew) inside the window!
+        drawOutsideActors(winX, winY, winW, winH);
+
+        // Window glass sheen
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.beginPath();
+        ctx.moveTo(winX + 20, winY);
+        ctx.lineTo(winX + 75, winY);
+        ctx.lineTo(winX + 25, winY + winH);
+        ctx.lineTo(winX - 20, winY + winH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Window frame
+        ctx.strokeStyle = "#3e2723";
+        ctx.lineWidth = 6;
+        drawRoundRect(winX, winY, winW, winH, 14);
+        ctx.stroke();
+
+        // Window mullion bar
+        ctx.strokeStyle = "#5d4037";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(winX + winW * 0.5, winY);
+        ctx.lineTo(winX + winW * 0.5, winY + winH);
+        ctx.stroke();
+
+        // Cha Chaan Teng Neon / Menu Sign on wall
+        const menuW = 114;
+        const menuH = 44;
+        const menuX = width * 0.1;
+        const menuY = height * 0.51;
+        ctx.fillStyle = "#fff8dc";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 2.5;
+        drawRoundRect(menuX, menuY, menuW, menuH, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = "900 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("常餐 $48・凍檸茶", menuX + menuW / 2, menuY + 19);
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "800 11px sans-serif";
+        ctx.fillText("酥皮西多士 $32", menuX + menuW / 2, menuY + 35);
+      }
+
+      function drawOutsideActors(winX, winY, winW, winH) {
+        const groundY = winY + winH - 12;
+
+        // Fake-out: Grandma pushing trolley
+        if (game.threat === THREAT.FAKEOUT) {
+          const t = 1 - game.threatTimer / game.threatTotal;
+          const x =
+            game.scanSide === 1
+              ? lerp(winX + winW + 40, winX - 60, t)
+              : lerp(winX - 60, winX + winW + 40, t);
+          const dir = game.scanSide === 1 ? -1 : 1;
+          drawGrandma(x, groundY, dir);
+        }
+
+        // Real Threat: 《西張東望》 Reporter & Cameraman
+        if (game.threat === THREAT.SCANNING) {
+          const progress = 1 - game.threatTimer / game.threatTotal;
+          let posT;
+          let facingBooth = false;
+
+          if (game.doubleBackTriggered && game.doubleBackTimer > 0) {
+            // Sudden spin back while near exit!
+            posT = game.scanSide === 1 ? 0.24 : 0.76;
+            facingBooth = true;
+          } else if (progress < 0.25) {
+            posT = progress / 0.25;
+            posT = game.scanSide === 1 ? lerp(1.08, 0.54, posT) : lerp(-0.08, 0.46, posT);
+          } else if (progress < 0.78) {
+            posT = game.scanSide === 1 ? 0.54 : 0.46;
+            facingBooth = true;
+          } else {
+            const leaveT = (progress - 0.78) / 0.22;
+            posT = game.scanSide === 1 ? lerp(0.54, -0.08, leaveT) : lerp(0.46, 1.08, leaveT);
+          }
+
+          const rx = winX + winW * posT;
+          const dir = game.scanSide === 1 ? -1 : 1;
+
+          // Scan cone beam into the shop when looking
+          if (facingBooth || game.state === STATE.GAMEOVER) {
+            ctx.save();
+            const grad = ctx.createRadialGradient(rx, groundY - 62, 8, rx, groundY + 40, 190);
+            grad.addColorStop(0, "rgba(250, 204, 21, 0.58)");
+            grad.addColorStop(1, "rgba(239, 68, 68, 0.0)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(rx, groundY - 62);
+            ctx.lineTo(rx - 130, groundY + 40);
+            ctx.lineTo(rx + 130, groundY + 40);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          drawReporterCrew(rx, groundY, dir, facingBooth);
+        }
+      }
+
+      function drawGrandma(x, y, dir) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(dir, 1);
+
+        const bob = Math.sin(game.animTime * 9) * 2.5;
+
+        // Trolley in front
+        ctx.strokeStyle = "#4b5563";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(12, -28);
+        ctx.lineTo(24, -4);
+        ctx.lineTo(44, -4);
+        ctx.lineTo(44, -22);
+        ctx.stroke();
+
+        // Cardboard boxes on trolley
+        ctx.fillStyle = "#d9a066";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 2;
+        drawRoundRect(24, -28, 22, 20, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Wheels
+        ctx.fillStyle = "#1f2937";
+        ctx.beginPath();
+        ctx.arc(27, -2, 4, 0, Math.PI * 2);
+        ctx.arc(42, -2, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Grandma body
+        ctx.translate(0, bob);
+        ctx.fillStyle = "#a855f7";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 2.5;
+        drawRoundRect(-14, -52, 26, 38, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head & hair bun
+        ctx.fillStyle = "#fcd5b5";
+        ctx.beginPath();
+        ctx.arc(0, -64, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#d1d5db";
+        ctx.beginPath();
+        ctx.arc(-8, -73, 7, 0, Math.PI * 2);
+        ctx.arc(-3, -72, 10, Math.PI * 0.9, Math.PI * 1.9);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cute glasses
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(5, -64, 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawReporterCrew(x, y, dir, facingBooth) {
+        ctx.save();
+        ctx.translate(x, y);
+        const bob = facingBooth ? Math.sin(game.animTime * 4) * 1.5 : Math.sin(game.animTime * 11) * 3;
+
+        // Cameraman slightly behind
+        ctx.save();
+        ctx.translate(dir * -28, bob * 0.8);
+        ctx.fillStyle = "#374151";
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 2.5;
+        drawRoundRect(-14, -58, 28, 44, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head + cap
+        ctx.fillStyle = "#f5cba7";
+        ctx.beginPath();
+        ctx.arc(0, -70, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e3a8a";
+        drawRoundRect(-13, -82, 26, 9, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Shoulder Camera
+        ctx.fillStyle = "#111827";
+        drawRoundRect(-6, -74, 34, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+        // Blinking REC dot
+        ctx.fillStyle = Math.sin(game.animTime * 14) > 0 ? "#ef4444" : "#7f1d1d";
+        ctx.beginPath();
+        ctx.arc(4, -66, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Reporter
+        ctx.save();
+        ctx.translate(dir * 10, bob);
+        // Blazer
+        ctx.fillStyle = "#e11d48";
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 2.5;
+        drawRoundRect(-14, -56, 28, 42, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head
+        ctx.fillStyle = "#fde2c4";
+        ctx.beginPath();
+        ctx.arc(0, -70, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hair
+        ctx.fillStyle = "#3b2314";
+        ctx.beginPath();
+        ctx.arc(0, -73, 14, Math.PI * 0.85, Math.PI * 2.15);
+        ctx.fill();
+        ctx.stroke();
+
+        // Determined reporter eyes
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(-4, -69, 2.2, 0, Math.PI * 2);
+        ctx.arc(5, -69, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Big Microphone with 《西張東望》 logo cube
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(10, -42);
+        ctx.lineTo(18, -58);
+        ctx.stroke();
+
+        // Mic foam head
+        ctx.fillStyle = "#1f2937";
+        ctx.beginPath();
+        ctx.arc(20, -64, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 《西張東望》 Mic Cube Flag
+        ctx.fillStyle = "#facc15";
+        ctx.lineWidth = 2;
+        drawRoundRect(11, -59, 18, 13, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = "900 7px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("西張", 20, -50);
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawBoothAndCharacter() {
+        const cx = width * 0.5;
+        const boothY = height * 0.69;
+
+        // Cha chaan teng wooden booth seat back (left & right wings)
+        ctx.fillStyle = "#8d4925";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 3.5;
+        drawRoundRect(width * 0.14, boothY - 90, width * 0.72, 120, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        // Padded red/orange leather cushion
+        ctx.fillStyle = "#d97706";
+        drawRoundRect(width * 0.18, boothY - 78, width * 0.64, 90, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Character
+        drawProtagonist(cx, boothY - 22);
+
+        // Formica Tabletop in foreground
+        const tableY = boothY + 12;
+        ctx.fillStyle = "#fff4d9";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 4;
+        drawRoundRect(width * 0.08, tableY, width * 0.84, height - tableY + 20, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        // Table edge rim
+        ctx.fillStyle = "#d6c3a5";
+        ctx.fillRect(width * 0.09, tableY + 2, width * 0.82, 10);
+
+        // Items on table depend on mode!
+        if (game.isHolding) {
+          drawTeaTimeItems(cx, tableY);
+        } else {
+          drawFakeWorkItems(cx, tableY);
+        }
+      }
+
+      function drawProtagonist(cx, baseY) {
+        ctx.save();
+        const sway = game.isHolding
+          ? Math.sin(game.animTime * 4.5) * 4
+          : Math.sin(game.animTime * 28) * 1.6;
+        const leanY = game.isHolding ? 5 : -8;
+
+        ctx.translate(cx + sway, baseY + leanY);
+
+        // Shoulders & Office Shirt
+        ctx.fillStyle = "#eff6ff";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 3.5;
+        drawRoundRect(-46, -24, 92, 68, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tie (loose when slacking, straight when working)
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        if (game.isHolding) {
+          ctx.moveTo(-4, -18);
+          ctx.lineTo(14, -18);
+          ctx.lineTo(22, 22);
+          ctx.lineTo(8, 30);
+          ctx.lineTo(-2, 20);
+        } else {
+          ctx.moveTo(-6, -20);
+          ctx.lineTo(6, -20);
+          ctx.lineTo(8, 24);
+          ctx.lineTo(0, 32);
+          ctx.lineTo(-8, 24);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Staff Lanyard Badge ("外勤部")
+        ctx.fillStyle = "#2563eb";
+        drawRoundRect(-34, -4, 22, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 7px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("外勤", -23, 7);
+
+        // Head
+        ctx.fillStyle = "#fde0be";
+        ctx.beginPath();
+        ctx.arc(0, -60, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ears
+        ctx.beginPath();
+        ctx.arc(-36, -58, 7, 0, Math.PI * 2);
+        ctx.arc(36, -58, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hair (cartoon messy office hair)
+        ctx.fillStyle = "#292524";
+        ctx.beginPath();
+        ctx.arc(0, -70, 36, Math.PI * 0.92, Math.PI * 2.08);
+        ctx.lineTo(28, -56);
+        ctx.lineTo(10, -68);
+        ctx.lineTo(-4, -56);
+        ctx.lineTo(-22, -68);
+        ctx.lineTo(-34, -56);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Facial expressions!
+        if (game.state === STATE.GAMEOVER) {
+          // Shocked caught face!
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(-13, -58, 8, 0, Math.PI * 2);
+          ctx.arc(13, -58, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#111";
+          ctx.beginPath();
+          ctx.arc(-13, -58, 2.5, 0, Math.PI * 2);
+          ctx.arc(13, -58, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Wide shocked O mouth
+          ctx.fillStyle = "#991b1b";
+          ctx.beginPath();
+          ctx.ellipse(0, -37, 9, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (game.isHolding) {
+          // Blissful Snake King expression!
+          ctx.fillStyle = "rgba(244, 63, 94, 0.35)";
+          ctx.beginPath();
+          ctx.ellipse(-20, -48, 7, 4, 0, 0, Math.PI * 2);
+          ctx.ellipse(20, -48, 7, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Happy curved eyes ^_^
+          ctx.strokeStyle = "#221d1a";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(-13, -55, 7, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(13, -55, 7, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+
+          // Smug grin
+          ctx.fillStyle = "#fb7185";
+          ctx.beginPath();
+          ctx.arc(0, -43, 10, 0, Math.PI);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Panicked pretend-work expression + sweat drops!
+          ctx.fillStyle = "#fff";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(-13, -57, 7, 0, Math.PI * 2);
+          ctx.arc(13, -57, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#111";
+          ctx.beginPath();
+          ctx.arc(-12, -57, 2.6, 0, Math.PI * 2);
+          ctx.arc(14, -57, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Furrowed brows
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-21, -67);
+          ctx.lineTo(-6, -63);
+          ctx.moveTo(21, -67);
+          ctx.lineTo(6, -63);
+          ctx.stroke();
+
+          // Wavy tense mouth
+          ctx.beginPath();
+          ctx.moveTo(-10, -40);
+          ctx.quadraticCurveTo(-4, -44, 0, -40);
+          ctx.quadraticCurveTo(4, -36, 10, -40);
+          ctx.stroke();
+
+          // Animated sweat drops 💧
+          const dropY = ((game.animTime * 45) % 18) - 8;
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.moveTo(31, -78 + dropY);
+          ctx.quadraticCurveTo(37, -69 + dropY, 31, -66 + dropY);
+          ctx.quadraticCurveTo(25, -69 + dropY, 31, -78 + dropY);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawTeaTimeItems(cx, tableY) {
+        // Plate of golden French Toast (西多士) with melting butter + syrup
+        const toastX = cx - 52;
+        const toastY = tableY + 46;
+
+        // Plate
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(toastX, toastY + 8, 48, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Golden toast block
+        ctx.fillStyle = "#d97706";
+        drawRoundRect(toastX - 30, toastY - 12, 60, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#f59e0b";
+        drawRoundRect(toastX - 27, toastY - 10, 54, 10, 4);
+        ctx.fill();
+
+        // Butter pat on top
+        ctx.fillStyle = "#fef08a";
+        drawRoundRect(toastX - 10, toastY - 17, 20, 8, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Iced Lemon Tea (凍檸茶)
+        const cupX = cx + 52;
+        const cupY = tableY + 40;
+
+        // Straw
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cupX + 4, cupY - 40);
+        ctx.lineTo(cupX + 18, cupY - 64);
+        ctx.stroke();
+
+        // Glass
+        ctx.fillStyle = "#92400e";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cupX - 18, cupY - 40);
+        ctx.lineTo(cupX + 18, cupY - 40);
+        ctx.lineTo(cupX + 13, cupY + 14);
+        ctx.lineTo(cupX - 13, cupY + 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Lemon slices & ice cubes
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(cupX - 4, cupY - 22, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        drawRoundRect(cupX + 1, cupY - 34, 10, 10, 2);
+        ctx.fill();
+
+        // Status tag
+        drawStatusBanner("😎 蛇王歎茶中... (放手即扮工)", "#15803d", tableY + 95);
+      }
+
+      function drawFakeWorkItems(cx, tableY) {
+        // Tablet / Folder held up in front
+        const tabX = cx - 44;
+        const tabY = tableY + 12;
+
+        // Open clipboard/folder
+        ctx.fillStyle = "#1e3a8a";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 3;
+        drawRoundRect(tabX, tabY, 88, 60, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Screen content
+        ctx.fillStyle = "#e0f2fe";
+        drawRoundRect(tabX + 6, tabY + 6, 76, 48, 4);
+        ctx.fill();
+
+        // Fake charts & text lines
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(tabX + 12, tabY + 14, 34, 5);
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(tabX + 12, tabY + 24, 62, 4);
+        ctx.fillRect(tabX + 12, tabY + 32, 48, 4);
+        ctx.fillStyle = "#16a34a";
+        ctx.fillRect(tabX + 12, tabY + 40, 10, 9);
+        ctx.fillRect(tabX + 26, tabY + 37, 10, 12);
+        ctx.fillRect(tabX + 40, tabY + 34, 10, 15);
+
+        // Status tag
+        drawStatusBanner("💼 極速扮工中！ (長按繼續蛇王)", "#b45309", tableY + 95);
+      }
+
+      function drawStatusBanner(text, color, y) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 2.5;
+        const bw = Math.min(width * 0.78, 300);
+        const bx = (width - bw) / 2;
+        drawRoundRect(bx, y, bw, 32, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, width / 2, y + 16);
+        ctx.restore();
+      }
+
+      function drawThreatOverlays() {
+        if (game.state !== STATE.PLAYING) return;
+
+        // Warning phase: pulsing red edge + "!" icon + lens glint
+        if (game.threat === THREAT.WARNING) {
+          const pulse = 0.5 + 0.5 * Math.sin(game.animTime * 22);
+          ctx.save();
+          ctx.strokeStyle = `rgba(220, 38, 38, ${0.45 + pulse * 0.45})`;
+          ctx.lineWidth = 14;
+          ctx.strokeRect(0, 0, width, height);
+
+          // Corner "!" badge on side reporter is coming from
+          const edgeX = game.scanSide === 1 ? width - 48 : 48;
+          const edgeY = height * 0.3;
+
+          // Lens glint rays
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 3;
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI * 2 * i) / 6 + game.animTime * 4;
+            ctx.beginPath();
+            ctx.moveTo(edgeX + Math.cos(a) * 26, edgeY + Math.sin(a) * 26);
+            ctx.lineTo(edgeX + Math.cos(a) * 38, edgeY + Math.sin(a) * 38);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#dc2626";
+          ctx.strokeStyle = "#221d1a";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(edgeX, edgeY, 24 + pulse * 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#fde047";
+          ctx.font = "900 28px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("!", edgeX, edgeY + 1);
+          ctx.restore();
+        }
+
+        // Scanning banner warning
+        if (game.threat === THREAT.SCANNING) {
+          ctx.save();
+          ctx.fillStyle = "#b91c1c";
+          ctx.strokeStyle = "#221d1a";
+          ctx.lineWidth = 3;
+          const bw = 210;
+          drawRoundRect((width - bw) / 2, height * 0.11, bw, 30, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#fde047";
+          ctx.font = "900 13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🎥《西張東望》巡視中！千祈唔好郁！", width / 2, height * 0.11 + 15);
+          ctx.restore();
+        }
+      }
+
+      function drawParticlesAndTexts() {
+        for (const p of game.particles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          if (p.symbol) {
+            ctx.font = `900 ${p.size}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.fillText(p.symbol, p.x, p.y);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        for (const f of game.floatingTexts) {
+          const alpha = Math.max(0, f.life / f.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `900 ${f.size}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#221d1a";
+          ctx.strokeText(f.text, f.x, f.y);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        if (game.shakeTime > 0) {
+          const mag = game.shakeTime * 22;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        drawBackground();
+        drawBoothAndCharacter();
+        drawThreatOverlays();
+        drawParticlesAndTexts();
+
+        // Caught freeze camera flash & stamp
+        if (game.state === STATE.GAMEOVER) {
+          if (game.caughtFreezeFlash > 0) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${game.caughtFreezeFlash * 0.85})`;
+            ctx.fillRect(0, 0, width, height);
+          }
+          ctx.save();
+          ctx.translate(width * 0.5, height * 0.25);
+          ctx.rotate(-0.12);
+          ctx.fillStyle = "rgba(220, 38, 38, 0.92)";
+          ctx.strokeStyle = "#221d1a";
+          ctx.lineWidth = 4;
+          drawRoundRect(-88, -28, 176, 56, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#fde047";
+          ctx.font = "900 30px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("斷正！！", 0, 2);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /* ========================
+       * Main Loop
+       * ======================== */
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(frame);
+      }
+
+      loadBest();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
