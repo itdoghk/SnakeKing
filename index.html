@@ -286,6 +286,41 @@
       box-shadow: 0 2px 0 var(--ink);
     }
 
+    .kofi-link {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin: 12px auto 10px;
+      padding: 7px 12px;
+      border: 2px solid #1f1f1f;
+      border-radius: 999px;
+      background: #fff6e0;
+      box-shadow: 0 2px 0 #1f1f1f;
+      color: #4a3728;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .kofi-link:hover {
+      background: #ffedc2;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 #1f1f1f;
+    }
+
+    .kofi-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #1f1f1f;
+    }
+
+    .gameover-kofi {
+      margin: 10px auto 4px;
+      font-size: 12px;
+    }
+
     .disclaimer {
       margin: 8px 0 0;
       font-size: 11px;
@@ -396,7 +431,7 @@
 
     .result-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -465,6 +500,10 @@
           <span class="stat-value" id="hudTime">0.0 秒</span>
         </div>
         <div class="stat-pill">
+          <span class="stat-label">LEVEL</span>
+          <span class="stat-value" id="hudLevel">Lv.1</span>
+        </div>
+        <div class="stat-pill">
           <span class="stat-label">賺取人工</span>
           <span class="stat-value money" id="hudMoney">HK$ 0</span>
         </div>
@@ -496,7 +535,7 @@
           </li>
           <li>
             <span class="rule-icon">🏆</span>
-            <span><strong>影帝級演技</strong>：最後 0.25 秒極限收手，額外獎金 +HK$500！</span>
+            <span><strong>影帝級演技</strong>：預警最後 0.075 秒極限收手，額外獎金 +HK$500！</span>
           </li>
         </ul>
 
@@ -514,6 +553,12 @@
 
       <div style="width: 100%;">
         <button class="cta-btn" id="startBtn" type="button">☕ 開始蛇王</button>
+        <a
+          class="kofi-link"
+          href="https://ko-fi.com/otguy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >☕ 覺得好笑？請作者飲杯凍檸茶</a>
         <p class="disclaimer">本遊戲純屬虛構職場幽默創作，如有雷同實屬巧合</p>
       </div>
     </div>
@@ -548,6 +593,10 @@
               <small>影帝演技</small>
               <strong id="resPerfect">0 次</strong>
             </div>
+            <div class="result-cell">
+              <small>最終 Level</small>
+              <strong id="resLevel">Lv.1</strong>
+            </div>
           </div>
 
           <div class="news-best-line">
@@ -556,6 +605,12 @@
           </div>
 
           <button class="cta-btn" id="restartBtn" type="button">🔄 再蛇過</button>
+          <a
+            class="kofi-link gameover-kofi"
+            href="https://ko-fi.com/otguy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >☕ 被斷正都笑得出？請作者飲杯凍檸茶</a>
         </div>
 
         <div class="news-ticker">
@@ -577,6 +632,7 @@
       const hudEl = document.getElementById("hud");
       const hudTimeEl = document.getElementById("hudTime");
       const hudMoneyEl = document.getElementById("hudMoney");
+      const hudLevelEl = document.getElementById("hudLevel");
       const soundBtn = document.getElementById("soundBtn");
       const startOverlay = document.getElementById("startOverlay");
       const gameoverOverlay = document.getElementById("gameoverOverlay");
@@ -589,6 +645,7 @@
       const resTimeEl = document.getElementById("resTime");
       const resMoneyEl = document.getElementById("resMoney");
       const resPerfectEl = document.getElementById("resPerfect");
+      const resLevelEl = document.getElementById("resLevel");
       const newsHeadlineEl = document.getElementById("newsHeadline");
       const newRecordBadgeEl = document.getElementById("newRecordBadge");
 
@@ -780,7 +837,7 @@
       };
 
       const WAGE_PER_SEC = 120; // HK$120 / 秒（職場幽默加速時薪）
-      const PERFECT_WINDOW = 0.25; // 最後 0.25 秒極限收手
+      const PERFECT_WINDOW = 0.075; // 預警縮短後，最後 0.075 秒極限收手
       const PERFECT_BONUS = 500;
 
       let width = 390;
@@ -795,6 +852,7 @@
         money: 0,
         perfectCount: 0,
         holdStreak: 0,
+        level: 1,
 
         // Threat cycle
         threat: THREAT.CALM,
@@ -841,6 +899,7 @@
         game.money = 0;
         game.perfectCount = 0;
         game.holdStreak = 0;
+        game.level = 1;
 
         game.threat = THREAT.CALM;
         game.threatTimer = 2.4 + Math.random() * 1.4;
@@ -868,6 +927,7 @@
       function updateHud() {
         hudTimeEl.textContent = `${game.slackingTime.toFixed(1)} 秒`;
         hudMoneyEl.textContent = `HK$ ${Math.floor(game.money).toLocaleString("en-US")}`;
+        hudLevelEl.textContent = `Lv.${game.level}`;
       }
 
       function spawnFloatingText(text, x, y, color = "#f59e0b", size = 22) {
@@ -1010,6 +1070,7 @@
         resTimeEl.textContent = `${finalTime.toFixed(1)} 秒`;
         resMoneyEl.textContent = `HK$ ${finalMoney.toLocaleString("en-US")}`;
         resPerfectEl.textContent = `${game.perfectCount} 次`;
+        resLevelEl.textContent = `Lv.${game.level}`;
         newRecordBadgeEl.classList.toggle("hidden", !isNewBest);
 
         newsHeadlineEl.textContent = buildFunnyHeadline(finalTime, finalMoney, game.perfectCount);
@@ -1058,8 +1119,8 @@
               sound.playFakeOutHint();
             } else {
               game.threat = THREAT.WARNING;
-              // Warning 0.41 - 0.725 seconds (halved), shorter as score increases
-              const warnDur = lerp(0.725, 0.41, difficulty);
+              // Warning time: 0.326 sec at the start, reduced to 0.185 sec at higher difficulty
+              const warnDur = lerp(0.32625, 0.1845, difficulty);
               game.threatTotal = warnDur;
               game.threatTimer = warnDur;
               sound.playWarning();
@@ -1156,6 +1217,18 @@
           game.slackingTime += dt;
           game.holdStreak += dt;
           game.money += WAGE_PER_SEC * dt;
+          const previousLevel = game.level;
+          game.level = 1 + Math.floor(game.slackingTime / 10);
+          if (game.level !== previousLevel) {
+            spawnFloatingText(
+              `Level Up！Lv.${game.level}`,
+              width * 0.5,
+              height * 0.34,
+              "#dc2626",
+              26
+            );
+            sound.playPerfectDodge();
+          }
           updateHud();
 
           sound.slackBeatTimer += dt;
