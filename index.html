@@ -1604,6 +1604,14 @@
         ctx.fill();
         ctx.stroke();
 
+        // Level companions sit beside the protagonist
+        if (game.level >= 3) {
+          drawCompanionWoman(cx - Math.min(118, width * 0.28), boothY - 18);
+        }
+        if (game.level >= 5) {
+          drawBaby(cx + Math.min(118, width * 0.28), boothY - 12);
+        }
+
         // Character
         drawProtagonist(cx, boothY - 22);
 
@@ -1626,6 +1634,255 @@
         } else {
           drawFakeWorkItems(cx, tableY);
         }
+      }
+
+      function drawCompanionWoman(cx, baseY) {
+        ctx.save();
+        ctx.translate(cx, baseY);
+        ctx.scale(1.5, 1.5);
+        const bob = Math.sin(game.animTime * 3.5) * 2;
+        ctx.translate(0, bob);
+
+        // Jacket and blouse
+        ctx.fillStyle = "#db2777";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 3.5;
+        drawRoundRect(-29, -17, 58, 61, 17);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff7ed";
+        ctx.beginPath();
+        ctx.moveTo(-12, -16);
+        ctx.lineTo(0, -5);
+        ctx.lineTo(12, -16);
+        ctx.lineTo(8, 8);
+        ctx.lineTo(0, 15);
+        ctx.lineTo(-8, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Shoulder-length hair framing the face
+        ctx.fillStyle = "#4a3428";
+        ctx.beginPath();
+        ctx.arc(0, -41, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        drawRoundRect(-27, -43, 10, 40, 5);
+        ctx.fill();
+        ctx.stroke();
+        drawRoundRect(17, -43, 10, 40, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Face, ears, and expression
+        ctx.fillStyle = "#fde0be";
+        ctx.beginPath();
+        ctx.arc(-25, -39, 5, 0, Math.PI * 2);
+        ctx.arc(25, -39, 5, 0, Math.PI * 2);
+        ctx.arc(0, -40, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hair fringe
+        ctx.fillStyle = "#4a3428";
+        ctx.beginPath();
+        ctx.moveTo(-21, -48);
+        ctx.quadraticCurveTo(-14, -69, 0, -63);
+        ctx.quadraticCurveTo(16, -68, 21, -48);
+        ctx.lineTo(9, -51);
+        ctx.lineTo(1, -45);
+        ctx.lineTo(-8, -51);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-25, -39, 4, 0, Math.PI * 2);
+        ctx.arc(25, -39, 4, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(-8, -41, 4.5, 0, Math.PI * 2);
+        ctx.arc(8, -41, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#221d1a";
+        ctx.beginPath();
+        ctx.arc(-7, -41, 2.2, 0, Math.PI * 2);
+        ctx.arc(9, -41, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -36, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fda4af";
+        ctx.beginPath();
+        ctx.ellipse(-14, -32, 4, 2.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(14, -32, 4, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#9f1239";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -32, 6, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // Jacket lapels and badge
+        ctx.strokeStyle = "#831843";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-23, -10);
+        ctx.lineTo(-12, 4);
+        ctx.moveTo(23, -10);
+        ctx.lineTo(12, 4);
+        ctx.stroke();
+        ctx.fillStyle = "#fef3c7";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 1.5;
+        drawRoundRect(-6, 19, 12, 10, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Arm and hand holding a glass of iced lemon tea
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(20, -4);
+        ctx.lineTo(25, 7);
+        ctx.stroke();
+        ctx.strokeStyle = "#fde0be";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(20, -4);
+        ctx.lineTo(25, 7);
+        ctx.stroke();
+        ctx.fillStyle = "#92400e";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(19, -10);
+        ctx.lineTo(34, -10);
+        ctx.lineTo(32, 12);
+        ctx.lineTo(21, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(25, -5, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(26, -10);
+        ctx.lineTo(31, -22);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.8)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(22, 0);
+        ctx.lineTo(22, 7);
+        ctx.stroke();
+        ctx.fillStyle = "#fde0be";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(32, 3, 4.5, 5, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawBaby(cx, baseY) {
+        ctx.save();
+        ctx.translate(cx, baseY);
+        const bounce = Math.sin(game.animTime * 5) * 1.5;
+        ctx.translate(0, bounce);
+
+        // Baby chair
+        ctx.fillStyle = "#60a5fa";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 3.5;
+        drawRoundRect(-29, 14, 58, 39, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "#4b5563";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-20, 52);
+        ctx.lineTo(-20, 68);
+        ctx.moveTo(20, 52);
+        ctx.lineTo(20, 68);
+        ctx.stroke();
+        ctx.fillStyle = "#2563eb";
+        drawRoundRect(-27, 16, 54, 7, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Baby body
+        ctx.fillStyle = "#eff6ff";
+        ctx.strokeStyle = "#221d1a";
+        ctx.lineWidth = 3.5;
+        drawRoundRect(-23, -11, 46, 49, 16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#38bdf8";
+        drawRoundRect(-8, -6, 16, 38, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Baby head
+        ctx.fillStyle = "#fde0be";
+        ctx.beginPath();
+        ctx.arc(0, -33, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ears and little curl
+        ctx.beginPath();
+        ctx.arc(-21, -33, 5, 0, Math.PI * 2);
+        ctx.arc(21, -33, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#7c4a34";
+        ctx.beginPath();
+        ctx.moveTo(-8, -52);
+        ctx.quadraticCurveTo(-2, -63, 7, -56);
+        ctx.quadraticCurveTo(15, -52, 8, -47);
+        ctx.quadraticCurveTo(1, -53, -8, -52);
+        ctx.fill();
+        ctx.stroke();
+
+        // Expressive eyes, cheeks, and smile
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(-7, -34, 4.2, 0, Math.PI * 2);
+        ctx.arc(7, -34, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#221d1a";
+        ctx.beginPath();
+        ctx.arc(-6, -34, 2.2, 0, Math.PI * 2);
+        ctx.arc(8, -34, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fda4af";
+        ctx.beginPath();
+        ctx.ellipse(-13, -26, 4, 2.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(13, -26, 4, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#9f1239";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -25, 5, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        ctx.restore();
       }
 
       function drawProtagonist(cx, baseY) {
