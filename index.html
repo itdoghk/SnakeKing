@@ -1356,10 +1356,10 @@
         ctx.fillStyle = "#b91c1c";
         ctx.font = "900 12px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("常餐 $48・凍檸茶", menuX + menuW / 2, menuY + 19);
+        ctx.fillText("常餐 $48", menuX + menuW / 2, menuY + 19);
         ctx.fillStyle = "#0f766e";
         ctx.font = "800 11px sans-serif";
-        ctx.fillText("酥皮西多士 $32", menuX + menuW / 2, menuY + 35);
+        ctx.fillText("西多士・凍檸茶 $32", menuX + menuW / 2, menuY + 35);
       }
 
       function drawOutsideActors(winX, winY, winW, winH) {
@@ -2053,8 +2053,59 @@
       }
 
       function drawTeaTimeItems(cx, tableY) {
+        const foodScale = Math.min(1, width / 390);
+
+        if (game.level >= 2) {
+          const skewerX = cx - Math.min(132, width * 0.34);
+          const skewerY = tableY + 46;
+          ctx.save();
+          ctx.translate(skewerX, skewerY);
+          ctx.scale(foodScale, foodScale);
+
+          // Small plate under the fishball skewer
+          ctx.fillStyle = "#fff";
+          ctx.strokeStyle = "#221d1a";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, 7, 24, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Wooden skewer
+          ctx.strokeStyle = "#221d1a";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-19, 10);
+          ctx.lineTo(19, -10);
+          ctx.stroke();
+          ctx.strokeStyle = "#d6a86e";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-19, 10);
+          ctx.lineTo(19, -10);
+          ctx.stroke();
+
+          // Four golden fishballs
+          for (let i = 0; i < 4; i++) {
+            const x = -14 + i * 9;
+            const y = 7 - i * 4.5;
+            ctx.fillStyle = "#f59e0b";
+            ctx.strokeStyle = "#221d1a";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#fde68a";
+            ctx.beginPath();
+            ctx.arc(x - 2, y - 2, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
         // Plate of golden French Toast (西多士) with melting butter + syrup
-        const toastX = cx - 52;
+        const toastX = cx - (game.level >= 2 ? 28 : 52);
         const toastY = tableY + 46;
 
         // Plate
@@ -2115,8 +2166,62 @@
         drawRoundRect(cupX + 1, cupY - 34, 10, 10, 2);
         ctx.fill();
 
+        if (game.level >= 4) {
+          const bowlX = cx + Math.min(55, width * 0.14);
+          const bowlY = tableY + 84;
+          ctx.save();
+          ctx.translate(bowlX, bowlY);
+          ctx.scale(foodScale, foodScale);
+
+          // Noodle bowl
+          ctx.fillStyle = "#fef3c7";
+          ctx.strokeStyle = "#221d1a";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-31, -3);
+          ctx.quadraticCurveTo(-27, 24, 0, 24);
+          ctx.quadraticCurveTo(27, 24, 31, -3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Broth and noodles
+          ctx.fillStyle = "#d97706";
+          ctx.beginPath();
+          ctx.ellipse(0, -4, 28, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#fde68a";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-19, -5);
+          ctx.quadraticCurveTo(-12, -13, -5, -5);
+          ctx.quadraticCurveTo(2, 3, 9, -5);
+          ctx.quadraticCurveTo(15, -12, 21, -5);
+          ctx.moveTo(-16, -2);
+          ctx.quadraticCurveTo(-9, 5, -2, -2);
+          ctx.quadraticCurveTo(5, -9, 12, -2);
+          ctx.stroke();
+
+          // Fishcake and spring onion
+          ctx.fillStyle = "#fda4af";
+          ctx.beginPath();
+          ctx.arc(-14, -7, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#221d1a";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#16a34a";
+          ctx.beginPath();
+          ctx.arc(15, -8, 2.5, 0, Math.PI * 2);
+          ctx.arc(19, -3, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
         // Status tag
-        drawStatusBanner("😎 蛇王歎茶中... (放手即扮工)", "#15803d", tableY + 95);
+        const statusY = Math.min(tableY + (game.level >= 4 ? 106 : 95), height - 34);
+        drawStatusBanner("😎 蛇王歎茶中... (放手即扮工)", "#15803d", statusY);
       }
 
       function drawFakeWorkItems(cx, tableY) {
