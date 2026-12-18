@@ -1119,8 +1119,8 @@
               sound.playFakeOutHint();
             } else {
               game.threat = THREAT.WARNING;
-              // Warning time: 0.326 sec at the start, reduced to 0.185 sec at higher difficulty
-              const warnDur = lerp(0.32625, 0.1845, difficulty);
+              // Warning time: 0.5 sec at the start, reduced to 0.2 sec at higher difficulty
+              const warnDur = lerp(0.5, 0.2, difficulty);
               game.threatTotal = warnDur;
               game.threatTimer = warnDur;
               sound.playWarning();
