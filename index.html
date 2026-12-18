@@ -53,6 +53,12 @@
       color: var(--ink);
     }
 
+    body {
+      height: 100vh;
+      height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
     .app-shell {
       position: relative;
       width: 100%;
@@ -62,6 +68,17 @@
       overflow: hidden;
       background: #f5ecd8;
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .app-shell,
+    #gameCanvas,
+    .overlay,
+    .cta-btn,
+    .sound-btn {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .domain-blocked .app-shell {
@@ -239,8 +256,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: calc(env(safe-area-inset-top, 12px) + 14px) 18px
-        calc(env(safe-area-inset-bottom, 12px) + 14px);
+      padding: calc(env(safe-area-inset-top, 12px) + 14px) 18px 14px;
       z-index: 20;
       transition: opacity 0.2s ease;
     }
@@ -396,6 +412,7 @@
       text-align: center;
       text-decoration: none;
       transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      touch-action: manipulation;
     }
 
     .kofi-link:hover {
@@ -427,7 +444,7 @@
       background: rgba(15, 12, 10, 0.56);
       backdrop-filter: blur(2px);
       justify-content: flex-end;
-      padding-bottom: calc(env(safe-area-inset-bottom, 14px) + 18px);
+      padding-bottom: 18px;
     }
 
     .news-card {
@@ -758,13 +775,7 @@
       document.addEventListener(
         "touchmove",
         (e) => {
-          e.preventDefault();
-        },
-        { passive: false }
-      );
-      canvas.addEventListener(
-        "touchstart",
-        (e) => {
+          if (e.target instanceof Element && e.target.closest("a")) return;
           e.preventDefault();
         },
         { passive: false }
@@ -1112,18 +1123,6 @@
         }
       }
 
-      canvas.addEventListener("pointerdown", (e) => {
-        if (game.state !== STATE.PLAYING) return;
-        sound.unlock();
-        if (game.activePointerId === null) {
-          game.activePointerId = e.pointerId;
-          try {
-            canvas.setPointerCapture(e.pointerId);
-          } catch (_) {}
-          beginHold();
-        }
-      });
-
       function handlePointerEnd(e) {
         if (game.activePointerId === e.pointerId || game.activePointerId === null) {
           game.activePointerId = null;
@@ -1131,8 +1130,53 @@
         }
       }
 
-      canvas.addEventListener("pointerup", handlePointerEnd);
-      canvas.addEventListener("pointercancel", handlePointerEnd);
+      if (window.PointerEvent) {
+        canvas.addEventListener("pointerdown", (e) => {
+          if (game.state !== STATE.PLAYING) return;
+          sound.unlock();
+          if (game.activePointerId === null) {
+            game.activePointerId = e.pointerId;
+            try {
+              canvas.setPointerCapture(e.pointerId);
+            } catch (_) {}
+            beginHold();
+          }
+        });
+
+        canvas.addEventListener("pointerup", handlePointerEnd);
+        canvas.addEventListener("pointercancel", handlePointerEnd);
+      } else {
+        let activeTouchId = null;
+
+        canvas.addEventListener(
+          "touchstart",
+          (e) => {
+            e.preventDefault();
+            if (game.state !== STATE.PLAYING || game.activePointerId !== null) return;
+            const touch = e.changedTouches[0];
+            if (!touch) return;
+            activeTouchId = touch.identifier;
+            game.activePointerId = touch.identifier;
+            sound.unlock();
+            beginHold();
+          },
+          { passive: false }
+        );
+
+        const handleTouchEnd = (e) => {
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === activeTouchId) {
+              activeTouchId = null;
+              game.activePointerId = null;
+              endHold();
+              break;
+            }
+          }
+        };
+        canvas.addEventListener("touchend", handleTouchEnd);
+        canvas.addEventListener("touchcancel", handleTouchEnd);
+      }
+
       window.addEventListener("blur", () => {
         game.activePointerId = null;
         endHold();
