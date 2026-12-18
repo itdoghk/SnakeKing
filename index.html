@@ -549,16 +549,25 @@
     .gameover-overlay {
       background: rgba(15, 12, 10, 0.56);
       backdrop-filter: blur(2px);
-      justify-content: flex-end;
-      padding-bottom: 18px;
+      display: flex;
+      height: 100dvh;
+      box-sizing: border-box;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 12px max(72px, env(safe-area-inset-bottom, 0px));
     }
 
     .news-card {
       width: 100%;
+      max-height: 100%;
       background: #fffdf7;
       border: 3.5px solid var(--ink);
       border-radius: 20px;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       box-shadow: 0 8px 0 var(--ink);
       animation: popUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -577,7 +586,7 @@
     .news-banner {
       background: linear-gradient(90deg, #b91c1c 0%, #dc2626 60%, #991b1b 100%);
       color: #fff;
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -587,9 +596,9 @@
     .news-logo {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 14px;
       letter-spacing: 0.5px;
     }
 
@@ -618,13 +627,13 @@
     }
 
     .news-body {
-      padding: 14px 16px 16px;
+      padding: 10px 12px 12px;
     }
 
     .news-headline {
-      margin: 0 0 12px;
-      font-size: 18px;
-      line-height: 1.35;
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.25;
       font-weight: 900;
       color: var(--ink);
     }
@@ -635,10 +644,10 @@
       color: #92400e;
       border: 2px solid var(--ink);
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
       padding: 2px 9px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .record-badge.hidden {
@@ -648,31 +657,32 @@
     .result-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 5px;
+      margin-bottom: 8px;
     }
 
     .result-cell {
       background: #fef7e6;
       border: 2px solid var(--ink);
-      border-radius: 12px;
-      padding: 8px 6px;
+      border-radius: 10px;
+      padding: 6px 3px;
       text-align: center;
     }
 
     .result-cell small {
       display: block;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       color: #6b5e54;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .result-cell strong {
-      font-size: 15px;
+      font-size: clamp(10px, 3.2vw, 12px);
       font-weight: 900;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .result-cell.highlight strong {
@@ -680,23 +690,35 @@
     }
 
     .news-best-line {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #5c4e43;
       background: #f5efe2;
-      border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 12px;
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .gameover-overlay .cta-btn {
+      padding: 11px 14px;
+      font-size: 18px;
+    }
+
+    .gameover-overlay .gameover-kofi {
+      margin-top: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
     }
 
     .news-ticker {
       background: #1f1a17;
       color: #fde047;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-top: 2.5px solid var(--ink);
       white-space: nowrap;
       overflow: hidden;
@@ -881,7 +903,12 @@
       document.addEventListener(
         "touchmove",
         (e) => {
-          if (e.target instanceof Element && e.target.closest("a")) return;
+          if (
+            e.target instanceof Element &&
+            (e.target.closest("a") || e.target.closest(".news-card"))
+          ) {
+            return;
+          }
           e.preventDefault();
         },
         { passive: false }
