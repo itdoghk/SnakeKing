@@ -85,16 +85,60 @@
     .stat-group {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .stat-pill {
       background: rgba(255, 250, 240, 0.92);
       border: 2.5px solid var(--ink);
       border-radius: 14px;
-      padding: 6px 11px;
+      padding: 6px 8px;
       box-shadow: 0 3px 0 var(--ink);
-      min-width: 108px;
+      flex: 0 0 100px;
+      min-width: 100px;
+    }
+
+    .stat-pill.level-stat {
+      flex-basis: 48px;
+      min-width: 48px;
+      padding-right: 4px;
+      padding-left: 4px;
+      text-align: center;
+    }
+
+    .level-stat .stat-label {
+      letter-spacing: 0;
+      font-size: 9px;
+    }
+
+    .level-stat .stat-value {
+      font-size: 15px;
+    }
+
+    @media (max-width: 320px) {
+      .stat-group {
+        gap: 6px;
+      }
+
+      .stat-pill {
+        flex-basis: 84px;
+        min-width: 84px;
+        padding-right: 5px;
+        padding-left: 5px;
+      }
+
+      .stat-pill.level-stat {
+        flex-basis: 42px;
+        min-width: 42px;
+      }
+
+      .stat-value {
+        font-size: 15px;
+      }
+
+      .stat-value.money {
+        font-size: 13px;
+      }
     }
 
     .stat-label {
@@ -499,7 +543,7 @@
           <span class="stat-label">蛇王時數</span>
           <span class="stat-value" id="hudTime">0.0 秒</span>
         </div>
-        <div class="stat-pill">
+        <div class="stat-pill level-stat">
           <span class="stat-label">LEVEL</span>
           <span class="stat-value" id="hudLevel">Lv.1</span>
         </div>
@@ -1342,11 +1386,14 @@
         ctx.lineTo(winX + winW * 0.5, winY + winH);
         ctx.stroke();
 
-        // Cha Chaan Teng Neon / Menu Sign on wall
-        const menuW = 114;
-        const menuH = 44;
+        // Cha Chaan Teng price list follows the food unlocked by level
+        const menuRows = ["西多士 $32・凍檸茶 $18"];
+        if (game.level >= 2) menuRows.push("魚蛋串 $20");
+        if (game.level >= 4) menuRows.push("湯麵 $48");
+        const menuW = Math.min(width * 0.5, 178);
+        const menuH = 30 + menuRows.length * 10;
         const menuX = width * 0.1;
-        const menuY = height * 0.51;
+        const menuY = Math.min(height * 0.49, height * 0.56 - menuH);
         ctx.fillStyle = "#fff8dc";
         ctx.strokeStyle = "#221d1a";
         ctx.lineWidth = 2.5;
@@ -1354,12 +1401,14 @@
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#b91c1c";
-        ctx.font = "900 12px sans-serif";
+        ctx.font = "900 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("常餐 $48", menuX + menuW / 2, menuY + 19);
+        ctx.fillText("茶餐廳價目表", menuX + menuW / 2, menuY + 12);
         ctx.fillStyle = "#0f766e";
-        ctx.font = "800 11px sans-serif";
-        ctx.fillText("西多士・凍檸茶 $32", menuX + menuW / 2, menuY + 35);
+        ctx.font = "800 9px sans-serif";
+        menuRows.forEach((row, index) => {
+          ctx.fillText(row, menuX + menuW / 2, menuY + 25 + index * 10);
+        });
       }
 
       function drawOutsideActors(winX, winY, winW, winH) {
