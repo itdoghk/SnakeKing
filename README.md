@@ -14,3 +14,9 @@
 - 亦可直接拖放此資料夾到 Netlify Drop / Cloudflare Pages，或推上 Public GitHub Repository 開啟 GitHub Pages 分享給朋友在手機玩。
 
 > 本遊戲純屬虛構職場幽默創作，如有雷同實屬巧合。
+
+## Live Demo
+- Website: https://otguy.com
+
+## Support
+If this project saves you time, you can buy me a coffee on [Ko-fi](https://ko-fi.com/otguy).
